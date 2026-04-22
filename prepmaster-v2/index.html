@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepMaster — Tech Interview Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ═══ THEME TOGGLE (global fixed) ═══ -->
+<button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
+  <i data-lucide="sun" class="icon-sun"></i>
+  <i data-lucide="moon" class="icon-moon"></i>
+</button>
+
+<!-- ═══ AI BOT BUTTON (global fixed) ═══ -->
+<button id="ai-bot-btn" onclick="openAiBot()" title="Ask AI for explanation" aria-label="AI Assistant">
+  <i data-lucide="bot"></i>
+  <span class="ai-btn-label">Ask AI</span>
+</button>
+
+<!-- ═══════════ SCREEN: HOME ═══════════ -->
+<div id="screen-home" class="screen active">
+  <div class="home-bg">
+    <div class="grid-overlay"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+  <header class="home-header">
+    <div class="logo">
+      <i data-lucide="zap"></i>
+      PrepMaster
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn" onclick="showScreen('screen-stats')">
+        <i data-lucide="bar-chart-2"></i> Stats
+      </button>
+      <button class="nav-btn" onclick="showScreen('screen-bookmarks')">
+        <i data-lucide="bookmark"></i> Bookmarks
+      </button>
+      <button class="nav-btn" onclick="showScreen('screen-flashcards')">
+        <i data-lucide="layers"></i> Flashcards
+      </button>
+    </nav>
+  </header>
+
+  <main class="home-main">
+    <div class="hero">
+      <div class="hero-badge">
+        <i data-lucide="database"></i>
+        764 Questions &bull; 7 Topics &bull; All Free
+      </div>
+      <h1 class="hero-title">Master your tech<br><span class="gradient-text">interview</span>.</h1>
+      <p class="hero-sub">Practice MCQs across DevOps, Java, JavaScript, Spring, MongoDB, TypeScript &amp; more. Track progress, beat the clock, study smarter.</p>
+    </div>
+
+    <div class="topics-grid" id="topics-grid"></div>
+
+    <h3 class="section-label">Quick Start</h3>
+    <div class="quick-actions">
+      <button class="btn-action" onclick="startRandomMixed()">
+        <span class="qa-icon"><i data-lucide="shuffle"></i></span>
+        <div><div class="btn-title">Random Mix</div><div class="btn-desc">30 shuffled questions from all topics</div></div>
+      </button>
+      <button class="btn-action" onclick="startWeakSpots()">
+        <span class="qa-icon"><i data-lucide="target"></i></span>
+        <div><div class="btn-title">Weak Spots</div><div class="btn-desc">Retry questions you got wrong</div></div>
+      </button>
+      <button class="btn-action" onclick="startTimedChallenge()">
+        <span class="qa-icon"><i data-lucide="timer"></i></span>
+        <div><div class="btn-title">Timed Challenge</div><div class="btn-desc">30 questions &bull; 20 sec each</div></div>
+      </button>
+      <button class="btn-action" onclick="showScreen('screen-flashcards')">
+        <span class="qa-icon"><i data-lucide="layers"></i></span>
+        <div><div class="btn-title">Flashcards</div><div class="btn-desc">Flip-card active recall mode</div></div>
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════ SCREEN: CONFIG ═══════════ -->
+<div id="screen-config" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">
+      <i data-lucide="arrow-left"></i> Back
+    </button>
+    <h2 id="config-title">Configure Quiz</h2>
+    <div></div>
+  </div>
+  <div class="config-body">
+    <div class="config-card">
+      <div class="topic-banner" id="config-banner">
+        <div class="topic-banner-icon" id="config-icon"></div>
+        <div>
+          <div class="topic-banner-name" id="config-name"></div>
+          <div class="topic-banner-count" id="config-count"></div>
+        </div>
+      </div>
+
+      <div class="config-section">
+        <label class="config-label">Number of Questions</label>
+        <div class="slider-row">
+          <input type="range" id="q-count-slider" min="5" max="50" value="10"
+                 oninput="updateQCount(this.value)">
+          <span class="slider-val" id="q-count-val">10</span>
+        </div>
+      </div>
+
+      <div class="config-section">
+        <label class="config-label">Study Mode</label>
+        <div class="mode-buttons">
+          <button class="mode-btn active" data-mode="practice" onclick="selectMode(this)">
+            <i data-lucide="book-open"></i>
+            <span>Practice</span>
+            <small>No time limit &bull; Full feedback</small>
+          </button>
+          <button class="mode-btn" data-mode="timed" onclick="selectMode(this)">
+            <i data-lucide="timer"></i>
+            <span>Timed</span>
+            <small>20 sec per question</small>
+          </button>
+          <button class="mode-btn" data-mode="exam" onclick="selectMode(this)">
+            <i data-lucide="graduation-cap"></i>
+            <span>Exam</span>
+            <small>No hints &bull; Score at end</small>
+          </button>
+          <button class="mode-btn" data-mode="all" onclick="selectMode(this)">
+            <i data-lucide="list-checks"></i>
+            <span>All Questions</span>
+            <small>Every question in topic</small>
+          </button>
+          <button class="mode-btn" data-mode="readable" onclick="selectMode(this)">
+            <i data-lucide="scroll-text"></i>
+            <span>Readable View</span>
+            <small>Browse &bull; Hover to reveal</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="config-section" id="shuffle-section">
+        <label class="config-label">Options</label>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="shuffle-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <span>Shuffle questions</span>
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="startQuiz()">
+        <i data-lucide="play"></i> Start
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: QUIZ ═══════════ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-top-bar">
+    <button class="back-btn" onclick="confirmQuit()">
+      <i data-lucide="x"></i> Quit
+    </button>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-meta" id="quiz-meta">Q 1 of 10</div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progress-bar"></div>
+      </div>
+    </div>
+    <div class="quiz-score-badge" id="quiz-score-badge">
+      <i data-lucide="check"></i> 0
+    </div>
+  </div>
+
+  <div class="timer-bar-wrap" id="timer-bar-wrap" style="display:none">
+    <div class="timer-bar" id="timer-bar"></div>
+    <span class="timer-count" id="timer-count">20</span>
+  </div>
+
+  <div class="quiz-body">
+    <div class="quiz-extras">
+      <div class="streak-badge" id="streak-badge" style="display:none">
+        <i data-lucide="flame"></i> <span id="streak-count">0</span> streak
+      </div>
+      <div style="flex:1"></div>
+      <button class="icon-action-btn" id="bookmark-btn" onclick="toggleBookmark()" title="Bookmark (B)">
+        <i data-lucide="bookmark"></i>
+      </button>
+      <button class="icon-action-btn" onclick="askAiCurrentQ()" title="Ask AI about this question">
+        <i data-lucide="bot"></i>
+      </button>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="q-num" id="q-num">Question 1</div>
+      <div class="q-text" id="q-text">Loading...</div>
+    </div>
+
+    <div class="options-list" id="options-list"></div>
+
+    <div class="feedback-panel" id="feedback-panel" style="display:none">
+      <div class="feedback-inner" id="feedback-inner"></div>
+      <div class="feedback-actions">
+        <button class="icon-action-btn" onclick="askAiCurrentQ()" title="Ask AI to explain">
+          <i data-lucide="bot"></i> Explain with AI
+        </button>
+        <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+          Next <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="exam-next-wrap" id="exam-next-wrap" style="display:none">
+      <button class="btn-next" onclick="nextQuestion()">
+        Next <i data-lucide="arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: READABLE VIEW ═══════════ -->
+<div id="screen-readable" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">
+      <i data-lucide="arrow-left"></i> Back
+    </button>
+    <h2 id="readable-title">All Questions</h2>
+    <div class="readable-controls">
+      <input class="readable-search" type="search" placeholder="Search questions…"
+             id="readable-search" oninput="filterReadable(this.value)">
+    </div>
+  </div>
+  <div class="readable-hint">
+    <i data-lucide="mouse-pointer-2"></i>
+    Hover over any option to reveal if it's the correct answer
+  </div>
+  <div class="readable-body" id="readable-body"></div>
+</div>
+
+<!-- ═══════════ SCREEN: RESULTS ═══════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-bg"><div class="glow glow-1"></div><div class="glow glow-2"></div></div>
+  <div class="results-body">
+    <div class="results-card">
+      <div class="results-icon" id="results-icon">
+        <i data-lucide="trophy"></i>
+      </div>
+      <h2 class="results-title" id="results-title">Quiz Complete!</h2>
+      <div class="results-score-ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border2)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                  id="score-ring-circle" transform="rotate(-90 60 60)"/>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-pct" id="ring-pct">0%</div>
+          <div class="ring-label">Score</div>
+        </div>
+      </div>
+      <div class="results-stats">
+        <div class="rstat"><div class="rstat-val" id="rstat-correct">0</div><div class="rstat-label">Correct</div></div>
+        <div class="rstat"><div class="rstat-val" id="rstat-wrong">0</div><div class="rstat-label">Wrong</div></div>
+        <div class="rstat"><div class="rstat-val" id="rstat-skipped">0</div><div class="rstat-label">Skipped</div></div>
+        <div class="rstat"><div class="rstat-val" id="rstat-streak">0</div><div class="rstat-label">Best Streak</div></div>
+      </div>
+      <div class="results-actions">
+        <button class="btn-outline" onclick="reviewAnswers()">
+          <i data-lucide="list"></i> Review Answers
+        </button>
+        <button class="btn-outline" onclick="retryWrong()">
+          <i data-lucide="refresh-cw"></i> Retry Wrong
+        </button>
+        <button class="btn-primary" onclick="showScreen('screen-home')">
+          <i data-lucide="home"></i> Home
+        </button>
+      </div>
+    </div>
+    <div id="review-list" style="display:none" class="review-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: STATS ═══════════ -->
+<div id="screen-stats" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')"><i data-lucide="arrow-left"></i> Back</button>
+    <h2>My Statistics</h2>
+    <button class="btn-ghost danger-ghost" onclick="clearStats()">
+      <i data-lucide="trash-2"></i> Reset
+    </button>
+  </div>
+  <div class="stats-body">
+    <div class="overall-stats" id="overall-stats"></div>
+    <h3 class="section-heading">Per Topic Accuracy</h3>
+    <div class="topic-stats-grid" id="topic-stats-grid"></div>
+    <h3 class="section-heading">Recent Sessions</h3>
+    <div class="history-list" id="history-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: BOOKMARKS ═══════════ -->
+<div id="screen-bookmarks" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')"><i data-lucide="arrow-left"></i> Back</button>
+    <h2><i data-lucide="bookmark"></i> Bookmarks</h2>
+    <button class="btn-ghost danger-ghost" onclick="clearBookmarks()">
+      <i data-lucide="trash-2"></i> Clear All
+    </button>
+  </div>
+  <div class="bookmarks-body" id="bookmarks-body"></div>
+</div>
+
+<!-- ═══════════ SCREEN: FLASHCARDS ═══════════ -->
+<div id="screen-flashcards" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('screen-home')"><i data-lucide="arrow-left"></i> Back</button>
+    <h2><i data-lucide="layers"></i> Flashcards</h2>
+    <div></div>
+  </div>
+  <div class="flashcard-config" id="flashcard-config">
+    <p class="fc-hint">Select a topic to study with flip cards</p>
+    <div class="fc-topic-grid" id="fc-topic-grid"></div>
+  </div>
+  <div class="flashcard-area" id="flashcard-area" style="display:none">
+    <div class="fc-progress" id="fc-progress"></div>
+    <div class="fc-card-wrap">
+      <div class="fc-card" id="fc-card" onclick="flipCard()">
+        <div class="fc-front" id="fc-front">
+          <div class="fc-front-label"><i data-lucide="help-circle"></i> Question</div>
+          <div class="fc-front-text" id="fc-front-text"></div>
+        </div>
+        <div class="fc-back" id="fc-back">
+          <div class="fc-back-label"><i data-lucide="check-circle"></i> Answer</div>
+          <div class="fc-back-text" id="fc-back-text"></div>
+        </div>
+      </div>
+    </div>
+    <p class="fc-tap-hint"><i data-lucide="mouse-pointer-click"></i> Click card to reveal answer &bull; Space to flip</p>
+    <div class="fc-actions">
+      <button class="fc-btn fc-btn-wrong" onclick="fcRate('wrong')">
+        <i data-lucide="x-circle"></i> Still Learning
+      </button>
+      <button class="fc-btn fc-btn-skip" onclick="fcRate('skip')">
+        <i data-lucide="skip-forward"></i> Skip
+      </button>
+      <button class="fc-btn fc-btn-know" onclick="fcRate('know')">
+        <i data-lucide="check-circle-2"></i> Got It!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ AI BOT PANEL ═══════════ -->
+<div id="ai-panel" class="ai-panel" style="display:none">
+  <div class="ai-panel-header">
+    <div class="ai-panel-title">
+      <i data-lucide="bot"></i>
+      AI Study Assistant
+    </div>
+    <div class="ai-panel-controls">
+      <button class="icon-action-btn" onclick="clearAiChat()" title="Clear chat">
+        <i data-lucide="trash-2"></i>
+      </button>
+      <button class="icon-action-btn" onclick="closeAiBot()" title="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+  </div>
+  <div class="ai-api-setup" id="ai-api-setup">
+    <div class="api-setup-inner">
+      <i data-lucide="key" class="api-key-icon"></i>
+      <p class="api-setup-title">Enter your Gemini API Key</p>
+      <p class="api-setup-sub">Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a></p>
+      <div class="api-key-row">
+        <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="api-key-input">
+        <button class="btn-primary" onclick="saveApiKey()">Save</button>
+      </div>
+    </div>
+  </div>
+  <div class="ai-messages" id="ai-messages">
+    <div class="ai-welcome">
+      <i data-lucide="sparkles"></i>
+      <p>Ask me to explain any question, concept, or answer from your quiz. I'm here to help you understand — not just memorize.</p>
+    </div>
+  </div>
+  <div class="ai-input-area">
+    <textarea id="ai-input" placeholder="Ask about a topic, paste a question, or type anything…"
+              rows="2" onkeydown="aiInputKeydown(event)"></textarea>
+    <button class="ai-send-btn" onclick="sendAiMessage()" id="ai-send-btn">
+      <i data-lucide="send"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ QUIT MODAL ═══════════ -->
+<div id="quit-modal" class="modal-overlay" style="display:none" onclick="closeQuitModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-icon"><i data-lucide="alert-triangle"></i></div>
+    <h3>Quit Quiz?</h3>
+    <p>Your progress for this session will be lost.</p>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeQuitModal()">Keep Going</button>
+      <button class="btn-danger" onclick="quitQuiz()">Yes, Quit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ OVERLAY (AI panel backdrop) ═══════════ -->
+<div id="ai-overlay" class="ai-overlay" style="display:none" onclick="closeAiBot()"></div>
+
+<script src="js/questions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
